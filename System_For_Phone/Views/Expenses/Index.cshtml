@@ -1,0 +1,306 @@
+﻿@model List<System_For_Phone.Models.Entities.Expense>
+
+@{
+    ViewData["Title"] = "المصروفات";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .btn-add {
+        background: white;
+        color: #dc2626;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+    }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+            color: #dc2626;
+        }
+
+    .filter-card {
+        border-radius: 15px;
+        border: none;
+        background: #f8fafc;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-search:hover {
+            transform: scale(1.02);
+            color: white;
+        }
+
+    .total-alert {
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        border: 2px solid #fecaca;
+        border-radius: 15px;
+        color: #991b1b;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+                border-bottom: 2px solid rgba(255,255,255,0.1);
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #fef2f2;
+                transform: scale(1.01);
+            }
+
+    .amount-badge {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .category-badge {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-delete:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        border: none;
+    }
+
+    .modal-footer {
+        border: none;
+        background: #f8fafc;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border-color: #ef4444;
+    }
+
+    .pagination .page-link {
+        border-radius: 8px;
+        margin: 0 3px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: #94a3b8;
+    }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">💸 المصروفات</h3>
+    <button class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+        ➕ إضافة مصروف
+    </button>
+</div>
+
+<!-- Filters -->
+<div class="card filter-card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <select name="categoryId" class="form-select" asp-items="ViewBag.Categories">
+                    <option value="">📂 كل الفئات</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="dateFrom" class="form-control" value="@ViewBag.DateFrom" placeholder="من تاريخ" />
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="dateTo" class="form-control" value="@ViewBag.DateTo" placeholder="إلى تاريخ" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-search w-100">🔍 بحث</button>
+            </div>
+            <div class="col-md-3 text-end">
+                <a href="/Expenses" class="btn btn-outline-secondary rounded-pill">🔄 إعادة تعيين</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Total -->
+<div class="total-alert px-4 py-3 mb-4 d-flex justify-content-between align-items-center">
+    <span>💸 إجمالي المصروفات:</span>
+    <span style="font-size: 1.4rem;">@ViewBag.TotalAmount.ToString("N2") ج.م</span>
+</div>
+
+<!-- Table -->
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>المبلغ</th>
+                        <th>الفئة</th>
+                        <th>التاريخ</th>
+                        <th>ملاحظات</th>
+                        <th class="text-center">حذف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div style="font-size:4rem;opacity:0.3;">💸</div>
+                                    <p class="mt-2">لا توجد مصروفات مسجلة</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold text-muted">@item.Id</td>
+                                <td>
+                                    <span class="amount-badge">💸 @item.Amount.ToString("N2") ج.م</span>
+                                </td>
+                                <td>
+                                    <span class="category-badge">📂 @item.Category?.Name</span>
+                                </td>
+                                <td>📅 @item.Date.ToString("yyyy-MM-dd")</td>
+                                <td class="text-muted">@(item.Notes ?? "—")</td>
+                                <td class="text-center">
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('⚠️ هل أنت متأكد من حذف هذا المصروف؟')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-delete btn-sm">🗑️ حذف</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" href="?categoryId=@ViewBag.CategoryId&dateFrom=@ViewBag.DateFrom&dateTo=@ViewBag.DateTo&page=@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+
+<!-- Add Modal -->
+<div class="modal fade" id="addExpenseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">➕ إضافة مصروف جديد</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💰 المبلغ</label>
+                        <input name="amount" class="form-control" type="number" step="0.01" placeholder="0.00" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📂 الفئة</label>
+                        <select name="categoryId" class="form-select" asp-items="ViewBag.Categories" required>
+                            <option value="">اختر الفئة</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📅 التاريخ</label>
+                        <input name="date" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📝 ملاحظات</label>
+                        <input name="notes" class="form-control" placeholder="ملاحظات إضافية" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-add" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: white;">💾 حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

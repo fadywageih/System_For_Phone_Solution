@@ -1,0 +1,26 @@
+[
+  {
+    "id": "owner-001",
+    "username": "admin",
+    "passwordHash": "$2a$11$Lrk41DwugdNBgLxTrJhgv.kh9DhBaT3uGL9Wm7JrXFcpkKgHzGRBG",
+    "displayName": "صاحب المحل",
+    "roleId": 1,
+    "roleName": "Owner"
+  },
+  {
+    "id": "emp-001",
+    "username": "sales1",
+    "passwordHash": "$2a$11$Lrk41DwugdNBgLxTrJhgv.kh9DhBaT3uGL9Wm7JrXFcpkKgHzGRBG",
+    "displayName": "موظف مبيعات",
+    "roleId": 2,
+    "roleName": "Cashier"
+  },
+  {
+    "id": "emp-002",
+    "username": "inventory1",
+    "passwordHash": "$2a$11$Lrk41DwugdNBgLxTrJhgv.kh9DhBaT3uGL9Wm7JrXFcpkKgHzGRBG",
+    "displayName": "أمين مخزن",
+    "roleId": 3,
+    "roleName": "InventoryClerk"
+  }
+]

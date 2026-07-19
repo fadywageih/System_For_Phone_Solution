@@ -1,0 +1,165 @@
+﻿@model System_For_Phone.Models.Entities.Product
+@using System_For_Phone.Models.Entities
+
+@{
+    ViewData["Title"] = "تفاصيل المنتج";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        border: none;
+        font-weight: 600;
+        padding: 15px 20px;
+        color: white;
+    }
+
+        .card-header.primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .card-header.info {
+            background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        }
+
+        .card-header.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .card-header.danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+    .btn-back {
+        border: 2px solid rgba(255,255,255,0.5);
+        color: white;
+        border-radius: 10px;
+        padding: 8px 20px;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+    .product-img-large {
+        max-height: 250px;
+        border-radius: 15px;
+        object-fit: cover;
+    }
+
+    .stat-box {
+        text-align: center;
+        padding: 15px;
+        border-radius: 12px;
+        background: #f8fafc;
+    }
+
+        .stat-box h3 {
+            margin: 0;
+        }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">📱 @Model.Name</h3>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-back me-2">✏️ تعديل</a>
+        <a asp-action="Index" class="btn-back">↩️ العودة</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <div class="text-center mb-4">
+                <img src="@Model.ImagePath" class="product-img-large w-100" />
+            </div>
+        }
+        <div class="card shadow-sm">
+            <div class="card-header primary"><h5 class="mb-0">📋 معلومات المنتج</h5></div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><td class="text-muted">النوع</td><td><span class="badge @(Model.ProductType == "Device" ? "bg-primary" : "bg-success")" style="padding:6px 12px;border-radius:8px;">@(Model.ProductType == "Device" ? "📱 جهاز" : "🎧 إكسسوار")</span></td></tr>
+                    <tr><td class="text-muted">الباركود</td><td>@(Model.Barcode ?? "—")</td></tr>
+                    @if (Model.ProductType == "Device")
+                    {
+                        <tr><td class="text-muted">IMEI</td><td>@(Model.Imei ?? "—")</td></tr>
+                        <tr><td class="text-muted">الحالة</td><td>@(Model.Condition ?? "—")</td></tr>
+                        <tr><td class="text-muted">الضمان</td><td>@(Model.HasWarranty ? $"✅ {Model.WarrantyDurationDays} يوم" : "❌ لا")</td></tr>
+                    }
+                    <tr><td class="text-muted">التصنيف</td><td>@(Model.Category?.Name ?? "—")</td></tr>
+                    <tr><td class="text-muted">المورد</td><td>@(Model.Supplier?.Name ?? "—")</td></tr>
+                    <tr><td class="text-muted">سعر الشراء</td><td class="fw-bold">@Model.PurchasePrice.ToString("N2") ج.م</td></tr>
+                    <tr><td class="text-muted">سعر البيع</td><td class="fw-bold text-success">@Model.SellingPrice.ToString("N2") ج.م</td></tr>
+                    <tr><td class="text-muted">مكان التخزين</td><td>📍 @(Model.StorageLocation?.Name ?? "—")</td></tr>
+                    <tr><td class="text-muted">ملاحظات</td><td>@(Model.Notes ?? "—")</td></tr>
+                    <tr><td class="text-muted">تاريخ الإضافة</td><td>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td></tr>
+                </table>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('⚠️ هل أنت متأكد من حذف هذا المنتج؟')">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger rounded-pill w-100">🗑️ حذف المنتج</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="row mb-4">
+            <div class="col-4"><div class="stat-box"><small class="text-muted">📦 الكمية</small><h3 class="@(Model.CurrentQuantity == 0 ? "text-danger" : "text-success")">@Model.CurrentQuantity</h3></div></div>
+            <div class="col-4"><div class="stat-box"><small class="text-muted">⚠️ حد الطلب</small><h3>@Model.ReorderLevel</h3></div></div>
+            <div class="col-4"><div class="stat-box"><small class="text-muted">💵 هامش الربح</small><h3 class="text-success">@(Model.SellingPrice - Model.PurchasePrice).00</h3></div></div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header info"><h5 class="mb-0">📊 حركات المخزون (آخر 20)</h5></div>
+            <div class="card-body p-0">
+                @if (ViewBag.Movements != null && ((List<InventoryMovement>)ViewBag.Movements).Any())
+                {
+                    <table class="table table-sm table-hover mb-0"><thead><tr><th>النوع</th><th>الكمية</th><th>السبب</th><th>التاريخ</th></tr></thead><tbody>@foreach (var m in (List<InventoryMovement>)ViewBag.Movements){
+                        <tr><td>@m.Type</td><td class="fw-bold">@m.Quantity</td><td>@(m.Reason ?? "—")</td><td>@m.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td></tr>
+                    }
+                </tbody></table>
+            }
+                else
+            {
+
+                <div class="text-center py-4 text-muted">لا توجد حركات</div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header success"><h5 class="mb-0">🛒 آخر عمليات البيع (10)</h5></div>
+        <div class="card-body p-0">
+            @if (ViewBag.RecentSales != null && ((List<InvoiceItem>)ViewBag.RecentSales).Any())
+            {
+                <table class="table table-sm table-hover mb-0"><thead><tr><th>الفاتورة</th><th>الكمية</th><th>السعر</th><th>التاريخ</th></tr></thead><tbody>@foreach (var s in (List<InvoiceItem>)ViewBag.RecentSales){
+                    <tr><td class="fw-bold">🧾 @s.Invoice?.InvoiceNumber</td><td>@s.Quantity</td><td>@s.UnitPrice.ToString("N2")</td><td>@s.Invoice?.CreatedAt.ToString("yyyy-MM-dd")</td></tr>
+                }
+            </tbody></table>
+        }
+                else
+        {
+
+            <div class="text-center py-4 text-muted">لا توجد مبيعات</div>
+        }
+    </div>
+</div>
+</div>
+</div>

@@ -1,0 +1,379 @@
+﻿@model System_For_Phone.Models.ViewModels.Dashboard.DashboardViewModel
+
+@{
+    ViewData["Title"] = "لوحة التحكم";
+}
+
+<style>
+    .dashboard-card {
+        transition: all 0.3s ease;
+        border-radius: 15px;
+        overflow: hidden;
+        border: none;
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+        }
+
+    .card-gradient-1 {
+        background: linear-gradient(135deg, #11998e, #38ef7d);
+    }
+
+    .card-gradient-2 {
+        background: linear-gradient(135deg, #3b82f6, #2dd4bf);
+    }
+
+    .card-gradient-3 {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
+
+    .card-gradient-4 {
+        background: linear-gradient(135deg, #64748b, #475569);
+    }
+
+    .card-gradient-5 {
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+    }
+
+    .card-gradient-6 {
+        background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+    }
+
+    .card-gradient-7 {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .card-gradient-8 {
+        background: linear-gradient(135deg, #ec4899, #f43f5e);
+    }
+
+    .card-border-gradient {
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        position: relative;
+    }
+
+        .card-border-gradient::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 15px;
+            padding: 2px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.5s ease forwards;
+    }
+
+    .card-icon {
+        font-size: 2.5rem;
+        opacity: 0.3;
+        transition: all 0.3s ease;
+    }
+
+    .dashboard-card:hover .card-icon {
+        opacity: 0.6;
+        transform: rotate(10deg) scale(1.2);
+    }
+
+    .navbar-brand {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        padding: 8px 15px;
+        border-radius: 25px;
+        font-weight: bold;
+    }
+
+    .page-title {
+        background: linear-gradient(135deg, #1e293b, #334155);
+        color: white;
+        padding: 20px 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+</style>
+
+<div class="page-title">
+    <h2 class="mb-0">📊 لوحة التحكم</h2>
+    <small class="opacity-75">مرحباً @Context.Session.GetString("DisplayName") 👋</small>
+</div>
+
+<div class="row g-3">
+
+    <!-- Revenue Cards -->
+    <div class="col-6 col-md-3" style="animation-delay: 0.1s">
+        <a asp-controller="Reports" asp-action="Revenue" class="text-decoration-none">
+            <div class="card dashboard-card card-gradient-1 text-white shadow h-100">
+                <div class="card-body position-relative">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1 small opacity-75">💰 إيراد اليوم</h6>
+                            <h4 class="mb-0 fw-bold">@Model.TodayRevenue.ToString("N2")</h4>
+                            <small class="opacity-75">ج.م</small>
+                        </div>
+                        <span class="card-icon">💰</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3" style="animation-delay: 0.2s">
+        <a asp-controller="Reports" asp-action="Profit" class="text-decoration-none">
+            <div class="card dashboard-card card-gradient-2 text-white shadow h-100">
+                <div class="card-body position-relative">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1 small opacity-75">💵 ربح اليوم</h6>
+                            <h4 class="mb-0 fw-bold">@Model.TodayProfit.ToString("N2")</h4>
+                            <small class="opacity-75">ج.م</small>
+                        </div>
+                        <span class="card-icon">💵</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3" style="animation-delay: 0.3s">
+        <a asp-controller="Reports" asp-action="Revenue" class="text-decoration-none">
+            <div class="card dashboard-card card-gradient-3 text-white shadow h-100">
+                <div class="card-body position-relative">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1 small opacity-75">📈 إيراد الشهر</h6>
+                            <h4 class="mb-0 fw-bold">@Model.MonthRevenue.ToString("N2")</h4>
+                            <small class="opacity-75">ج.م</small>
+                        </div>
+                        <span class="card-icon">📈</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3" style="animation-delay: 0.4s">
+        <a asp-controller="Reports" asp-action="Profit" class="text-decoration-none">
+            <div class="card dashboard-card card-gradient-4 text-white shadow h-100">
+                <div class="card-body position-relative">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1 small opacity-75">📊 ربح الشهر</h6>
+                            <h4 class="mb-0 fw-bold">@Model.MonthProfit.ToString("N2")</h4>
+                            <small class="opacity-75">ج.م</small>
+                        </div>
+                        <span class="card-icon">📊</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Sales Breakdown -->
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.5s">
+        <a asp-controller="Products" asp-action="Index" asp-route-type="Device" class="text-decoration-none">
+            <div class="card dashboard-card card-border-gradient shadow h-100 bg-white">
+                <div class="card-body text-center position-relative">
+                    <div class="card-icon position-absolute top-0 end-0 m-3" style="font-size:1.5rem;">📱</div>
+                    <h6 class="card-title small text-muted mt-3">📱 مبيعات أجهزة اليوم</h6>
+                    <h4 class="fw-bold" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.TodayDeviceSales.ToString("N2")</h4>
+                    <small class="text-muted">ج.م</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.6s">
+        <a asp-controller="Products" asp-action="Index" asp-route-type="Accessory" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100" style="border-top: 3px solid #38ef7d;">
+                <div class="card-body text-center position-relative">
+                    <div class="card-icon position-absolute top-0 end-0 m-3" style="font-size:1.5rem;">🎧</div>
+                    <h6 class="card-title small text-muted mt-3">🎧 مبيعات إكسسوارات اليوم</h6>
+                    <h4 class="fw-bold text-success">@Model.TodayAccessorySales.ToString("N2")</h4>
+                    <small class="text-muted">ج.م</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Inventory -->
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.1s">
+        <a asp-controller="Inventory" asp-action="Movements" class="text-decoration-none">
+            <div class="card dashboard-card card-gradient-5 text-white shadow h-100">
+                <div class="card-body text-center position-relative">
+                    <div class="card-icon">📦</div>
+                    <h6 class="card-title small opacity-75">📦 قيمة المخزون</h6>
+                    <h4 class="fw-bold">@Model.InventoryValue.ToString("N2")</h4>
+                    <small class="opacity-75">ج.م</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.2s">
+        <a asp-controller="Invoices" asp-action="Index" class="text-decoration-none">
+            <div class="card dashboard-card card-gradient-6 text-white shadow h-100">
+                <div class="card-body text-center position-relative">
+                    <div class="card-icon">🛒</div>
+                    <h6 class="card-title small opacity-75">🛒 إجمالي المبيعات</h6>
+                    <h2 class="fw-bold">@Model.TotalSales</h2>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Customers -->
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.3s">
+        <a asp-controller="Customers" asp-action="Index" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100" style="border-top: 3px solid #6366f1;">
+                <div class="card-body text-center">
+                    <h6 class="card-title small text-muted">👥 عدد العملاء</h6>
+                    <h2 class="fw-bold" style="color: #6366f1;">@Model.CustomerCount</h2>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.4s">
+        <a asp-controller="Customers" asp-action="Index" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100" style="border-top: 3px solid #0ea5e9;">
+                <div class="card-body text-center">
+                    <h6 class="card-title small text-muted">🆕 عملاء الشهر</h6>
+                    <h2 class="fw-bold" style="color: #0ea5e9;">@Model.NewCustomersThisMonth</h2>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Management -->
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.5s">
+        <a asp-controller="Categories" asp-action="Index" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100" style="border-top: 3px solid #8b5cf6;">
+                <div class="card-body text-center">
+                    <h6 class="card-title small text-muted">📁 التصنيفات</h6>
+                    <h2 class="fw-bold" style="color: #8b5cf6;">@ViewBag.CategoriesCount</h2>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.6s">
+        <a asp-controller="StorageLocations" asp-action="Index" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100" style="border-top: 3px solid #06b6d4;">
+                <div class="card-body text-center">
+                    <h6 class="card-title small text-muted">📍 أماكن التخزين</h6>
+                    <h2 class="fw-bold" style="color: #06b6d4;">@ViewBag.LocationsCount</h2>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Debts -->
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.1s">
+        <a asp-controller="Debts" asp-action="Index" class="text-decoration-none">
+            <div class="card dashboard-card card-gradient-7 text-white shadow h-100">
+                <div class="card-body text-center position-relative">
+                    <div class="card-icon">💳</div>
+                    <h6 class="card-title small opacity-75">💳 مديونيات العملاء</h6>
+                    <h4 class="fw-bold">@Model.TotalCustomerDebts.ToString("N2")</h4>
+                    <small class="opacity-75">ج.م</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.2s">
+        <a asp-controller="Debts" asp-action="Suppliers" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100" style="border-left: 4px solid #dc2626;">
+                <div class="card-body text-center">
+                    <h6 class="card-title small text-muted">🏭 مديونيات الموردين</h6>
+                    <h4 class="fw-bold text-danger">@Model.TotalSupplierDebts.ToString("N2")</h4>
+                    <small class="text-muted">ج.م</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Alerts -->
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.3s">
+        <a asp-controller="Products" asp-action="Index" asp-route-lowStock="true" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100 @(Model.LowStockCount > 0 ? "pulse" : "")" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+                <div class="card-body text-center text-dark">
+                    <h6 class="card-title small">⚠️ مخزون منخفض</h6>
+                    <h1 class="fw-bold">@Model.LowStockCount</h1>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.4s">
+        <a asp-controller="Products" asp-action="Index" asp-route-outOfStock="true" class="text-decoration-none">
+            <div class="card dashboard-card card-gradient-8 text-white shadow h-100 @(Model.OutOfStockCount > 0 ? "pulse" : "")">
+                <div class="card-body text-center position-relative">
+                    <div class="card-icon">❌</div>
+                    <h6 class="card-title small opacity-75">❌ مخزون نافد</h6>
+                    <h1 class="fw-bold">@Model.OutOfStockCount</h1>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.5s">
+        <a asp-controller="Debts" asp-action="Index" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100 @(Model.OverdueDebtsCount > 0 ? "pulse" : "")" style="background: linear-gradient(135deg, #ef4444, #b91c1c);">
+                <div class="card-body text-center text-white">
+                    <h6 class="card-title small opacity-75">🚨 ديون متأخرة</h6>
+                    <h1 class="fw-bold">@Model.OverdueDebtsCount</h1>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-md-3 fade-in-up" style="animation-delay: 0.6s">
+        <a asp-controller="Products" asp-action="Index" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                <div class="card-body text-center">
+                    <h6 class="card-title small text-muted">⏳ منتجات راكدة</h6>
+                    <h2 class="fw-bold text-secondary">@Model.StagnantProductsCount</h2>
+                </div>
+            </div>
+        </a>
+    </div>
+
+</div>

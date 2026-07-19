@@ -1,0 +1,296 @@
+﻿@model System_For_Phone.Models.ViewModels.Invoices.CreateInvoiceViewModel
+
+@{
+    ViewData["Title"] = "فاتورة جديدة";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        border: none;
+        font-weight: 600;
+        padding: 15px 20px;
+    }
+
+        .card-header.products {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .card-header.customer {
+            background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        }
+
+        .card-header.payment {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+    .btn-add-product {
+        background: white;
+        color: #2563eb;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+        .btn-add-product:hover {
+            transform: scale(1.05);
+        }
+
+    .btn-save {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            color: white;
+        }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px 15px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+    .table {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: #f1f5f9;
+        }
+
+            .table thead th {
+                font-weight: 600;
+                color: #475569;
+            }
+
+    #finalTotal {
+        background: #f0fdf4;
+        border: 2px solid #10b981;
+        font-size: 1.3rem;
+    }
+
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        border: none;
+    }
+
+    .list-group-item {
+        border-radius: 10px !important;
+        margin: 3px 0;
+        transition: all 0.2s ease;
+    }
+
+        .list-group-item:hover {
+            background: #eff6ff;
+        }
+</style>
+
+<div class="page-header"><h3 class="mb-0">🛒 فاتورة جديدة</h3></div>
+
+<form asp-action="Create" method="post" id="invoiceForm">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header products text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📦 المنتجات</h5>
+                    <button type="button" class="btn btn-add-product btn-sm" data-bs-toggle="modal" data-bs-target="#productModal">➕ إضافة منتج</button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="itemsTable">
+                            <thead><tr><th>المنتج</th><th width="80">الكمية</th><th width="120">السعر</th><th width="100">الخصم</th><th width="120">الإجمالي</th><th width="50"></th></tr></thead>
+                            <tbody id="itemsBody">
+                                <tr id="emptyRow"><td colspan="6" class="text-center text-muted py-3">لم تتم إضافة منتجات بعد</td></tr>
+                            </tbody>
+                            <tfoot><tr class="table-active"><td colspan="4" class="text-end"><strong>المجموع:</strong></td><td><strong id="subtotalDisplay">0.00</strong></td><td></td></tr></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">🏷️ نوع الخصم</label>
+                            <select asp-for="DiscountType" class="form-select" id="discountType">
+                                <option value="">بدون خصم</option>
+                                <option value="Percentage">نسبة %</option>
+                                <option value="Fixed">مبلغ ثابت</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">💲 قيمة الخصم</label>
+                            <input asp-for="DiscountValue" class="form-control" type="number" step="0.01" min="0" id="discountValue" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">🧾 الإجمالي النهائي</label>
+                            <input class="form-control" id="finalTotal" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header customer text-white"><h5 class="mb-0">👤 العميل</h5></div>
+                <div class="card-body">
+                    <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.Customers">
+                        <option value="">عميل نقدي (بدون اسم)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header payment text-white"><h5 class="mb-0">💵 الدفع</h5></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💳 طريقة الدفع</label>
+                        <select asp-for="PaymentMethod" class="form-select" id="paymentMethod">
+                            <option value="Cash">💵 كاش</option>
+                            <option value="Transfer">🏦 تحويل</option>
+                            <option value="Credit">⏳ آجل</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="paidAmountGroup">
+                        <label class="form-label fw-bold">💵 المبلغ المدفوع</label>
+                        <input asp-for="PaidAmount" class="form-control" type="number" step="0.01" id="paidAmount" />
+                    </div>
+                    <div class="mb-3" id="dueDateGroup" style="display:none;">
+                        <label class="form-label fw-bold">📅 تاريخ الاستحقاق</label>
+                        <input asp-for="DueDate" class="form-control" type="date" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">⏳ المبلغ المتبقي</label>
+                        <input class="form-control" id="remainingAmount" readonly style="background:#fef2f2;color:#dc2626;font-weight:bold;" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label fw-bold">📝 ملاحظات</label>
+                <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="d-grid"><button type="submit" class="btn btn-save">💾 حفظ الفاتورة</button></div>
+        </div>
+    </div>
+</form>
+
+<!-- Product Modal (نفس السكريبت القديم) -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">🔍 اختيار منتج</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6"><input type="text" id="barcodeInput" class="form-control" placeholder="📷 مسح الباركود..." autofocus /></div>
+                    <div class="col-md-6"><input type="text" id="searchInput" class="form-control" placeholder="🔍 بحث بالاسم..." /></div>
+                </div>
+                <div id="searchResults" class="list-group" style="max-height:300px;overflow-y:auto;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let itemIndex = 0;
+        document.getElementById('paymentMethod').addEventListener('change', function() {
+            const isCredit = this.value === 'Credit';
+            document.getElementById('dueDateGroup').style.display = isCredit ? 'block' : 'none';
+            if (!isCredit) { document.getElementById('paidAmount').value = ''; document.getElementById('remainingAmount').value = ''; }
+            updateRemaining();
+        });
+        document.getElementById('barcodeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') { e.preventDefault();
+                fetch('/Invoices/GetProduct?barcode=' + this.value.trim()).then(r => r.json()).then(data => {
+                    if (data.found) { addItem(data.id, data.name, data.sellingPrice, data.currentQuantity); bootstrap.Modal.getInstance(document.getElementById('productModal')).hide(); this.value = ''; }
+                    else alert('المنتج غير موجود');
+                });
+            }
+        });
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const term = this.value.trim();
+            if (term.length < 2) { document.getElementById('searchResults').innerHTML = ''; return; }
+            fetch('/Invoices/SearchProducts?term=' + term).then(r => r.json()).then(products => {
+                let html = '';
+                products.forEach(p => { html += `<a href="#" class="list-group-item list-group-item-action" onclick="addItem(${p.id}, '${p.name}', ${p.sellingPrice}, ${p.currentQuantity});bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();return false;"><strong>${p.name}</strong> - ${p.sellingPrice.toFixed(2)} ج.م - 📦 ${p.currentQuantity}</a>`; });
+                document.getElementById('searchResults').innerHTML = html || '<div class="list-group-item text-muted">لا توجد نتائج</div>';
+            });
+        });
+        function addItem(productId, name, price, stock) {
+            document.getElementById('emptyRow').style.display = 'none';
+            const idx = itemIndex++;
+            const row = document.createElement('tr'); row.id = 'row_' + idx;
+            row.innerHTML = `<td>${name}<input type="hidden" name="Items[${idx}].ProductId" value="${productId}" /><input type="hidden" name="Items[${idx}].ProductName" value="${name}" /></td>
+                <td><input type="number" name="Items[${idx}].Quantity" value="1" min="1" max="${stock}" class="form-control form-control-sm qty" onchange="updateRow(${idx})" /></td>
+                <td><input type="number" name="Items[${idx}].UnitPrice" value="${price.toFixed(2)}" step="0.01" class="form-control form-control-sm price" onchange="updateRow(${idx})" /></td>
+                <td><input type="number" name="Items[${idx}].Discount" value="0" step="0.01" class="form-control form-control-sm disc" onchange="updateRow(${idx})" /></td>
+                <td><input type="text" class="form-control form-control-sm subtotal-display" readonly value="${price.toFixed(2)}" /></td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${idx})">✕</button></td>`;
+            document.getElementById('itemsBody').appendChild(row); updateTotals();
+        }
+        function removeItem(idx) { document.getElementById('row_' + idx).remove(); if (document.querySelectorAll('#itemsBody tr').length === 1) document.getElementById('emptyRow').style.display = ''; updateTotals(); }
+        function updateRow(idx) {
+            const row = document.getElementById('row_' + idx);
+            const qty = parseFloat(row.querySelector('.qty').value) || 0, price = parseFloat(row.querySelector('.price').value) || 0, disc = parseFloat(row.querySelector('.disc').value) || 0;
+            row.querySelector('.subtotal-display').value = ((qty * price) - disc).toFixed(2); updateTotals();
+        }
+        function updateTotals() {
+            let subtotal = 0; document.querySelectorAll('.subtotal-display').forEach(el => subtotal += parseFloat(el.value) || 0);
+            document.getElementById('subtotalDisplay').textContent = subtotal.toFixed(2);
+            const dType = document.getElementById('discountType').value, dVal = parseFloat(document.getElementById('discountValue').value) || 0;
+            let final = dType === 'Percentage' ? subtotal - (subtotal * dVal / 100) : dType === 'Fixed' ? subtotal - dVal : subtotal;
+            document.getElementById('finalTotal').value = final.toFixed(2); updateRemaining();
+        }
+        function updateRemaining() {
+            const final = parseFloat(document.getElementById('finalTotal').value) || 0, paid = parseFloat(document.getElementById('paidAmount').value) || 0;
+            document.getElementById('remainingAmount').value = (final - paid > 0 ? (final - paid) : 0).toFixed(2);
+        }
+        document.getElementById('discountType').addEventListener('change', updateTotals);
+        document.getElementById('discountValue').addEventListener('input', updateTotals);
+        document.getElementById('paidAmount').addEventListener('input', updateRemaining);
+    </script>
+}

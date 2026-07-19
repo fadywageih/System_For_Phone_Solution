@@ -1,0 +1,115 @@
+﻿@{
+    ViewData["Title"] = "تقرير الأرباح";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .period-btn {
+        border-radius: 25px;
+        padding: 10px 20px;
+        font-weight: 600;
+        margin: 3px;
+        transition: all 0.3s ease;
+        border: 2px solid #e2e8f0;
+        background: white;
+        color: #475569;
+    }
+
+        .period-btn.active {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border-color: #6366f1;
+        }
+
+        .period-btn:hover:not(.active) {
+            border-color: #6366f1;
+            color: #6366f1;
+        }
+
+    .stat-card {
+        border-radius: 15px;
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-card.gross {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .stat-card.expenses {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .stat-card.net {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
+
+            .stat-card.net.negative {
+                background: linear-gradient(135deg, #ef4444, #dc2626);
+            }
+
+        .stat-card .icon {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+</style>
+
+<div class="page-header">
+    <h3 class="mb-0">📈 تقرير الأرباح</h3>
+    <small class="opacity-75">الفترة: @ViewBag.StartDate.ToString("yyyy-MM-dd") → @ViewBag.EndDate.AddDays(-1).ToString("yyyy-MM-dd")</small>
+</div>
+
+<div class="text-center mb-4">
+    <a asp-route-period="today" class="period-btn @(ViewBag.Period == "today" ? "active" : "")">📅 اليوم</a>
+    <a asp-route-period="week" class="period-btn @(ViewBag.Period == "week" ? "active" : "")">📅 الأسبوع</a>
+    <a asp-route-period="month" class="period-btn @(ViewBag.Period == "month" ? "active" : "")">📅 الشهر</a>
+    <a asp-route-period="year" class="period-btn @(ViewBag.Period == "year" ? "active" : "")">📅 السنة</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card stat-card gross">
+            <div class="card-body text-center">
+                <div class="icon">💵</div><h6 class="opacity-75">إجمالي الأرباح</h6><h1 class="fw-bold">@ViewBag.GrossProfit.ToString("N2")</h1><small>ج.م</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card expenses">
+            <div class="card-body text-center">
+                <div class="icon">💸</div><h6 class="opacity-75">إجمالي المصروفات</h6><h1 class="fw-bold">@ViewBag.TotalExpenses.ToString("N2")</h1><small>ج.م</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card net @(ViewBag.NetProfit < 0 ? "negative" : "")">
+            <div class="card-body text-center">
+                <div class="icon">🏆</div><h6 class="opacity-75">صافي الربح</h6><h1 class="fw-bold">@ViewBag.NetProfit.ToString("N2")</h1><small>ج.م</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-5 p-4 rounded-3" style="background: #f8fafc;">
+    <h4 class="text-muted">📊 معادلة الربح</h4>
+    <p class="fs-5">
+        <span class="text-success fw-bold">@ViewBag.GrossProfit.ToString("N2")</span>
+        <span class="mx-2">-</span>
+        <span class="text-danger fw-bold">@ViewBag.TotalExpenses.ToString("N2")</span>
+        <span class="mx-2">=</span>
+        <span class="fw-bold @(ViewBag.NetProfit >= 0 ? "text-primary" : "text-danger") fs-4">@ViewBag.NetProfit.ToString("N2") ج.م</span>
+    </p>
+</div>

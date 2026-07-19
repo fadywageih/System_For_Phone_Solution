@@ -1,0 +1,202 @@
+﻿@model List<System_For_Phone.Models.Entities.Invoice>
+@using System_For_Phone.Models.Entities
+
+@{
+    var customer = ViewBag.Customer as Customer;
+    ViewData["Title"] = $"فواتير: {customer?.Name}";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #fffbeb;
+                transform: scale(1.01);
+            }
+
+    .btn-pay {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        padding: 6px 15px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-pay:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .btn-back {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 20px;
+        font-weight: 600;
+        color: #475569;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: #f1f5f9;
+        }
+
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border: none;
+    }
+
+    .modal-footer {
+        border: none;
+        background: #f8fafc;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px 15px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">👤 @customer?.Name - الفواتير الآجلة</h3>
+    <a asp-action="Index" class="btn-back">↩️ العودة للمديونيات</a>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">رقم الفاتورة</th>
+                        <th>الإجمالي</th>
+                        <th>المدفوع</th>
+                        <th>المتبقي</th>
+                        <th>تاريخ الاستحقاق</th>
+                        <th>الحالة</th>
+                        <th class="text-center">سدد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var inv in Model)
+                    {
+                        <tr class="@(inv.DueDate < DateTime.Today && inv.RemainingAmount > 0 ? "table-danger" : "")">
+                            <td class="ps-4 fw-bold">🧾 @inv.InvoiceNumber</td>
+                            <td>@inv.TotalAmount.ToString("N2")</td>
+                            <td class="text-success">@inv.PaidAmount.ToString("N2")</td>
+                            <td class="fw-bold text-danger">@inv.RemainingAmount.ToString("N2")</td>
+                            <td>📅 @inv.DueDate?.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                <span class="badge @(inv.PaymentStatus switch { "Paid" => "bg-success", "Partial" => "bg-warning text-dark", _ => "bg-danger" })" style="padding:6px 12px;border-radius:8px;">
+                                    @(inv.PaymentStatus == "Paid" ? "✅ مسدد" : inv.PaymentStatus == "Partial" ? "⚠️ جزئي" : "❌ غير مسدد")
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                @if (inv.RemainingAmount > 0)
+                                {
+                                    <button class="btn btn-pay btn-sm" onclick="showPayModal(@inv.Id, @inv.RemainingAmount, '@inv.InvoiceNumber')">
+                                        💵 سداد
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal fade" id="payModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Pay" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="InvoiceId" id="payInvoiceId" />
+                <div class="modal-header">
+                    <h5 class="modal-title">💵 سداد دين - <span id="payInvoiceNumber"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💰 المبلغ المتبقي</label>
+                        <input class="form-control" id="remainingDisplay" readonly style="font-weight:bold;font-size:1.2em;color:#dc2626;" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💵 المبلغ المدفوع</label>
+                        <input name="Amount" class="form-control" type="number" step="0.01" required id="payAmount" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💳 طريقة الدفع</label>
+                        <select name="PaymentMethod" class="form-select" asp-items="ViewBag.PaymentMethods"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📅 التاريخ</label>
+                        <input name="PaymentDate" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📝 ملاحظات</label>
+                        <input name="Notes" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-pay">✅ تأكيد السداد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showPayModal(invoiceId, remaining, invoiceNumber) {
+            document.getElementById('payInvoiceId').value = invoiceId;
+            document.getElementById('payInvoiceNumber').textContent = invoiceNumber;
+            document.getElementById('remainingDisplay').value = remaining.toFixed(2) + ' ج.م';
+            document.getElementById('payAmount').value = remaining.toFixed(2);
+            document.getElementById('payAmount').max = remaining;
+            new bootstrap.Modal(document.getElementById('payModal')).show();
+        }
+    </script>
+}

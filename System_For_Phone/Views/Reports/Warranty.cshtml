@@ -1,0 +1,144 @@
+﻿@model dynamic
+
+@{
+    ViewData["Title"] = "تقارير الضمان";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .filter-btn {
+        border-radius: 25px;
+        padding: 10px 20px;
+        font-weight: 600;
+        margin: 3px;
+        transition: all 0.3s ease;
+        border: 2px solid #e2e8f0;
+        background: white;
+        color: #475569;
+    }
+
+        .filter-btn.active-all {
+            background: #06b6d4;
+            color: white;
+            border-color: #06b6d4;
+        }
+
+        .filter-btn.active-expiring {
+            background: #f59e0b;
+            color: white;
+            border-color: #f59e0b;
+        }
+
+        .filter-btn.active-expired {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .filter-btn:hover:not(.active-all):not(.active-expiring):not(.active-expired) {
+            border-color: #06b6d4;
+        }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #f0fdfa;
+                transform: scale(1.01);
+            }
+
+    .badge-warranty {
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+</style>
+
+<div class="page-header">
+    <h3 class="mb-0">🛡️ تقارير الضمان</h3>
+</div>
+
+<div class="text-center mb-4">
+    <a asp-route-filter="all" class="filter-btn @(ViewBag.Filter == "all" ? "active-all" : "")">📋 الكل</a>
+    <a asp-route-filter="expiring" class="filter-btn @(ViewBag.Filter == "expiring" ? "active-expiring" : "")">⚠️ قرب الانتهاء</a>
+    <a asp-route-filter="expired" class="filter-btn @(ViewBag.Filter == "expired" ? "active-expired" : "")">❌ منتهية</a>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">المنتج</th>
+                        <th>IMEI</th>
+                        <th>العميل</th>
+                        <th>تاريخ البيع</th>
+                        <th>انتهاء الضمان</th>
+                        <th>الأيام المتبقية</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int count = 0;
+                        foreach (var item in Model)
+                        {
+                            count++;
+                            var daysLeft = (item.WarrantyExpiry - (DateTime)ViewBag.Today).Days;
+                            <tr class="@(daysLeft <= 0 ? "table-danger" : daysLeft <= 30 ? "table-warning" : "")">
+                                <td class="ps-4 fw-bold">📱 @item.ProductName</td>
+                                <td>@(item.Imei ?? "—")</td>
+                                <td>@item.CustomerName</td>
+                                <td>📅 @item.SaleDate.ToString("yyyy-MM-dd")</td>
+                                <td>📅 @item.WarrantyExpiry.ToString("yyyy-MM-dd")</td>
+                                <td class="fw-bold @(daysLeft <= 0 ? "text-danger" : daysLeft <= 30 ? "text-warning" : "text-success")">
+                                    @(daysLeft > 0 ? daysLeft.ToString() : "0")
+                                </td>
+                                <td>
+                                    @if (daysLeft > 30)
+                                    {
+                                        <span class="badge badge-warranty bg-success">✅ ساري</span>
+                                    }
+                                    else if (daysLeft > 0)
+                                    {
+                                        <span class="badge badge-warranty bg-warning text-dark">⚠️ قرب الانتهاء</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warranty bg-danger">❌ منتهي</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        if (count == 0)
+                        {
+                            <tr><td colspan="7" class="text-center py-4 text-muted">🛡️ لا توجد أجهزة تحت الضمان</td></tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

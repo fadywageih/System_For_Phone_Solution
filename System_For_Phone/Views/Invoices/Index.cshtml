@@ -1,0 +1,218 @@
+﻿@model List<System_For_Phone.Models.Entities.Invoice>
+
+@{
+    ViewData["Title"] = "الفواتير";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .btn-create {
+        background: white;
+        color: #2563eb;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+            color: #2563eb;
+        }
+
+    .filter-card {
+        border-radius: 15px;
+        border: none;
+        background: #f8fafc;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            transform: scale(1.02);
+            color: white;
+        }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #eff6ff;
+                transform: scale(1.01);
+            }
+
+    .badge-custom {
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+
+    .btn-details {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-print {
+        background: linear-gradient(135deg, #64748b, #475569);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-details:hover, .btn-print:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border-color: #3b82f6;
+    }
+
+    .pagination .page-link {
+        border-radius: 8px;
+        margin: 0 3px;
+    }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">🛒 الفواتير</h3>
+    <a asp-action="Create" class="btn-create">➕ فاتورة جديدة</a>
+</div>
+
+<div class="card filter-card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-2">
+                <select name="paymentMethod" class="form-select">
+                    <option value="">كل الطرق</option>
+                    <option value="Cash">💵 كاش</option>
+                    <option value="Transfer">🏦 تحويل</option>
+                    <option value="Credit">⏳ آجل</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">كل الحالات</option>
+                    <option value="Paid">✅ مسددة</option>
+                    <option value="Unpaid">❌ غير مسددة</option>
+                    <option value="Partial">⚠️ جزئي</option>
+                </select>
+            </div>
+            <div class="col-md-2"><input type="date" name="dateFrom" class="form-control" value="@ViewBag.DateFrom"></div>
+            <div class="col-md-2"><input type="date" name="dateTo" class="form-control" value="@ViewBag.DateTo"></div>
+            <div class="col-md-3"><input type="text" name="search" class="form-control" placeholder="🔍 رقم الفاتورة أو اسم العميل..." value="@ViewBag.Search"></div>
+            <div class="col-md-1"><button type="submit" class="btn btn-search w-100">🔍</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">رقم الفاتورة</th>
+                        <th>العميل</th>
+                        <th>النوع</th>
+                        <th>الإجمالي</th>
+                        <th>المدفوع</th>
+                        <th>المتبقي</th>
+                        <th>الدفع</th>
+                        <th>التاريخ</th>
+                        <th class="text-center">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="9" class="text-center py-4 text-muted">🛒 لا توجد فواتير</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var inv in Model)
+                        {
+                            <tr class="@(inv.Type == "Return" ? "table-danger" : "")">
+                                <td class="ps-4 fw-bold">🧾 @inv.InvoiceNumber</td>
+                                <td>@(inv.Customer?.Name ?? "عميل نقدي")</td>
+                                <td>
+                                    <span class="badge badge-custom @(inv.Type == "Return" ? "bg-danger" : "bg-success")">
+                                        @(inv.Type == "Return" ? "↩️ مرتجع" : "✅ بيع")
+                                    </span>
+                                </td>
+                                <td class="fw-bold @(inv.TotalAmount < 0 ? "text-danger" : "")">@inv.TotalAmount.ToString("N2")</td>
+                                <td class="text-success">@inv.PaidAmount.ToString("N2")</td>
+                                <td class="text-danger fw-bold">@inv.RemainingAmount.ToString("N2")</td>
+                                <td>
+                                    <span class="badge badge-custom @(inv.PaymentMethod switch { "Cash" => "bg-success", "Transfer" => "bg-info", _ => "bg-warning text-dark" })">
+                                        @(inv.PaymentMethod == "Cash" ? "💵 كاش" : inv.PaymentMethod == "Transfer" ? "🏦 تحويل" : "⏳ آجل")
+                                    </span>
+                                </td>
+                                <td>@inv.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@inv.Id" class="btn btn-details btn-sm me-1">🔍</a>
+                                    <a asp-action="Print" asp-route-id="@inv.Id" class="btn btn-print btn-sm" target="_blank">🖨️</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" href="?paymentMethod=@ViewBag.PaymentMethod&status=@ViewBag.Status&dateFrom=@ViewBag.DateFrom&dateTo=@ViewBag.DateTo&search=@ViewBag.Search&page=@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

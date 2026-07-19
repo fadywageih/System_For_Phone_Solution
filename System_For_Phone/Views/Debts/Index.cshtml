@@ -1,0 +1,152 @@
+﻿@model dynamic
+
+@{
+    ViewData["Title"] = "مديونيات العملاء";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #fef2f2;
+                transform: scale(1.01);
+            }
+
+    .btn-details {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        padding: 6px 15px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+        .btn-details:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .badge-danger-custom {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        padding: 5px 12px;
+        border-radius: 8px;
+    }
+
+    .badge-success-custom {
+        background: linear-gradient(135deg, #10b981, #059669);
+        padding: 5px 12px;
+        border-radius: 8px;
+    }
+
+    .customer-link {
+        font-weight: 700;
+        color: #1e293b;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .customer-link:hover {
+            color: #dc2626;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: #94a3b8;
+    }
+</style>
+
+<div class="page-header">
+    <h3 class="mb-0">💳 مديونيات العملاء</h3>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">العميل</th>
+                        <th>عدد الفواتير</th>
+                        <th>إجمالي الدين</th>
+                        <th>المسدد</th>
+                        <th>المتبقي</th>
+                        <th>المتأخر</th>
+                        <th class="text-center">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int rowCount = 0;
+                        foreach (var debt in Model)
+                        {
+                            rowCount++;
+                            <tr>
+                                <td class="ps-4">
+                                    <a asp-controller="Customers" asp-action="Details" asp-route-id="@debt.CustomerId" class="customer-link">
+                                        👤 @debt.CustomerName
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary">@debt.InvoiceCount</span></td>
+                                <td class="fw-bold">@debt.TotalDebt.ToString("N2")</td>
+                                <td class="text-success fw-bold">@debt.TotalPaid.ToString("N2")</td>
+                                <td class="@(debt.Remaining > 0 ? "text-danger fw-bold" : "")">@debt.Remaining.ToString("N2")</td>
+                                <td>
+                                    @if (debt.OverdueCount > 0)
+                                    {
+                                        <span class="badge badge-danger-custom text-white">🚨 @debt.OverdueCount متأخرة</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-success-custom text-white">✅ منتظم</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="CustomerInvoices" asp-route-customerId="@debt.CustomerId" class="btn btn-details btn-sm">
+                                        🔍 التفاصيل
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        if (rowCount == 0)
+                        {
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <div style="font-size:4rem;opacity:0.3;">💳</div>
+                                        <p class="mt-2">لا توجد مديونيات - كل العملاء منتظمين 👏</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,273 @@
+﻿@model List<System_For_Phone.Models.Entities.Salary>
+
+@{
+    ViewData["Title"] = "المرتبات";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .btn-add {
+        background: white;
+        color: #059669;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+            color: #059669;
+        }
+
+    .btn-advance {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 700;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-advance:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+            color: white;
+        }
+
+    .filter-card {
+        border-radius: 15px;
+        border: none;
+        background: #f8fafc;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-search:hover {
+            transform: scale(1.02);
+            color: white;
+        }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+                border-bottom: 2px solid rgba(255,255,255,0.1);
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #f0fdf4;
+                transform: scale(1.01);
+            }
+
+    .net-salary-badge {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-delete:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        border: none;
+    }
+
+    .modal-footer {
+        border: none;
+        background: #f8fafc;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px 15px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: #94a3b8;
+    }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">💰 المرتبات</h3>
+    <div>
+        <a asp-action="Create" class="btn-add me-2">➕ تسجيل مرتب</a>
+        <button class="btn-advance" data-bs-toggle="modal" data-bs-target="#advanceModal">💵 سلفة</button>
+    </div>
+</div>
+
+<div class="card filter-card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <select name="employeeId" class="form-select" asp-items="ViewBag.Employees">
+                    <option value="">👨‍💼 كل الموظفين</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="month" class="form-control" placeholder="شهر" value="@ViewBag.Month" min="1" max="12" />
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="year" class="form-control" placeholder="سنة" value="@ViewBag.Year" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-search w-100">🔍 بحث</button>
+            </div>
+            <div class="col-md-2 text-end">
+                <a href="/Salaries" class="btn btn-outline-secondary rounded-pill">🔄 إعادة تعيين</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">الموظف</th>
+                        <th>الشهر</th>
+                        <th>الأساسي</th>
+                        <th>الخصومات</th>
+                        <th>السلف</th>
+                        <th>الصافي</th>
+                        <th>التاريخ</th>
+                        <th class="text-center">حذف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <div style="font-size:4rem;opacity:0.3;">💰</div>
+                                    <p class="mt-2">لا توجد مرتبات مسجلة</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold">👨‍💼 @s.Employee?.Name</td>
+                                <td>📅 @s.Month.ToString("yyyy-MM")</td>
+                                <td>@s.BaseSalary.ToString("N2")</td>
+                                <td class="text-danger fw-bold">-@s.Deductions.ToString("N2")</td>
+                                <td class="text-warning fw-bold">-@s.Advances.ToString("N2")</td>
+                                <td><span class="net-salary-badge">💰 @s.NetSalary.ToString("N2") ج.م</span></td>
+                                <td>@s.PaymentDate.ToString("yyyy-MM-dd")</td>
+                                <td class="text-center">
+                                    <form asp-action="Delete" asp-route-id="@s.Id" method="post" onsubmit="return confirm('⚠️ حذف المرتب؟ سيتم حذف المصروف المرتبط أيضاً.')">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-delete btn-sm">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Advance Modal -->
+<div class="modal fade" id="advanceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateAdvance" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">💵 سلفة جديدة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">👨‍💼 الموظف</label>
+                        <select name="employeeId" class="form-select" asp-items="ViewBag.Employees" required>
+                            <option value="">اختر الموظف</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💰 المبلغ</label>
+                        <input name="amount" class="form-control" type="number" step="0.01" placeholder="0.00" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📅 التاريخ</label>
+                        <input name="date" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📝 ملاحظات</label>
+                        <input name="notes" class="form-control" placeholder="ملاحظات إضافية" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-advance">💾 حفظ السلفة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
