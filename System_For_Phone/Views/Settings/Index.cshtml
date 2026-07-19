@@ -1,0 +1,150 @@
+﻿@model System_For_Phone.Models.ViewModels.Settings.ShopSettingsViewModel
+
+@{
+    ViewData["Title"] = Model.IsSetupComplete ? "إعدادات المحل" : "إعداد المحل لأول مرة";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+    }
+
+    .card-info {
+        background: linear-gradient(135deg, #eff6ff, #e0e7ff);
+        border: 2px solid #c7d2fe;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+    .btn-save {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            color: white;
+        }
+
+    .welcome-alert {
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        border: 2px solid #93c5fd;
+        border-radius: 15px;
+        color: #1e40af;
+    }
+
+    .info-list li {
+        padding: 8px 0;
+        font-size: 1rem;
+    }
+
+        .info-list li::marker {
+            content: "✅ ";
+        }
+</style>
+
+<div class="page-header">
+    <h3 class="mb-0">⚙️ @ViewData["Title"]</h3>
+</div>
+
+@if (!Model.IsSetupComplete)
+{
+    <div class="welcome-alert p-4 mb-4">
+        <h5>👋 مرحباً بك!</h5>
+        <p class="mb-0">هذا أول إعداد للنظام. الرجاء إدخال بيانات المحل للمتابعة.</p>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <form asp-action="Index" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="ShopName" class="form-label fw-bold">🏪 اسم المحل</label>
+                        <input asp-for="ShopName" class="form-control" placeholder="مثال: محمول ستور" />
+                        <span asp-validation-for="ShopName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label fw-bold">📞 رقم الهاتف</label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="010xxxxxxxx" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label fw-bold">📍 العنوان</label>
+                        <input asp-for="Address" class="form-control" placeholder="عنوان المحل" />
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Currency" class="form-label fw-bold">💱 العملة</label>
+                            <select asp-for="Currency" class="form-select">
+                                <option value="EGP">🇪🇬 جنيه مصري (EGP)</option>
+                                <option value="USD">🇺🇸 دولار أمريكي (USD)</option>
+                                <option value="SAR">🇸🇦 ريال سعودي (SAR)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="TaxNumber" class="form-label fw-bold">🧾 الرقم الضريبي</label>
+                            <input asp-for="TaxNumber" class="form-control" placeholder="اختياري" />
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-save">💾 حفظ الإعدادات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card card-info shadow h-100">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">📌 ملحوظات هامة</h5>
+                <p class="text-muted">عند الحفظ لأول مرة، سيتم إنشاء البيانات الافتراضية تلقائياً:</p>
+                <ul class="info-list">
+                    <li>📂 <strong>التصنيفات</strong> (أجهزة، شواحن، كابلات، سماعات...)</li>
+                    <li>📍 <strong>أماكن التخزين</strong> (رف 1، رف 2، فاترينة، درج...)</li>
+                    <li>💸 <strong>فئات المصروفات</strong> (مرتبات، إيجار، كهرباء...)</li>
+                </ul>
+                <hr />
+                <p class="text-muted small mb-0">🔐 هذه الصفحة متاحة فقط لصاحب المحل والمدير.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

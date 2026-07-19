@@ -1,0 +1,170 @@
+﻿@model System_For_Phone.Models.Entities.Invoice
+
+@{
+    ViewData["Title"] = $"فاتورة: {Model.InvoiceNumber}";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        border: none;
+        font-weight: 600;
+        padding: 15px 20px;
+        color: white;
+    }
+
+        .card-header.products {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .card-header.info {
+            background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        }
+
+        .card-header.payments {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+    .btn-print {
+        background: white;
+        color: #2563eb;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        padding: 8px 20px;
+    }
+
+        .btn-print:hover {
+            transform: scale(1.05);
+        }
+
+    .btn-return {
+        background: #f59e0b;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        padding: 8px 20px;
+        cursor: pointer;
+    }
+
+        .btn-return:hover {
+            background: #d97706;
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .btn-back {
+        border: 2px solid rgba(255,255,255,0.5);
+        color: white;
+        border-radius: 10px;
+        padding: 8px 20px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">🧾 @Model.InvoiceNumber</h3>
+    <div>
+        @if (Model.Type == "Sale")
+        {
+            <form asp-action="Return" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('⚠️ هل أنت متأكد من عمل مرتجع لهذه الفاتورة؟\n\nسيتم إرجاع الكميات للمخزون وتعديل الأرباح.')">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-return me-2">↩️ مرتجع</button>
+            </form>
+        }
+        <a asp-action="Print" asp-route-id="@Model.Id" class="btn-print me-2" target="_blank">🖨️ طباعة</a>
+        <a asp-action="Index" class="btn-back">↩️ العودة</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header products"><h5 class="mb-0">📦 المنتجات</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-bordered mb-0">
+                    <thead><tr><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>الخصم</th><th>الإجمالي</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.InvoiceItems)
+                        {
+                            <tr>
+                                <td class="fw-bold">@item.ProductName</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice.ToString("N2")</td>
+                                <td>@item.Discount.ToString("N2")</td>
+                                <td class="fw-bold">@item.Subtotal.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header info"><h5 class="mb-0">📋 تفاصيل الفاتورة</h5></div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><td class="text-muted">العميل</td><td class="fw-bold">@(Model.Customer?.Name ?? "عميل نقدي")</td></tr>
+                    <tr><td class="text-muted">النوع</td><td><span class="badge @(Model.Type == "Return" ? "bg-danger" : "bg-success")" style="padding:6px 12px;border-radius:8px;">@(Model.Type == "Return" ? "↩️ مرتجع" : "✅ بيع")</span></td></tr>
+                    <tr><td class="text-muted">المجموع</td><td>@Model.Subtotal.ToString("N2")</td></tr>
+                    <tr><td class="text-muted">الخصم</td><td>@Model.DiscountValue.ToString("N2")</td></tr>
+                    <tr><td class="text-muted">الإجمالي</td><td class="fw-bold fs-5">@Model.TotalAmount.ToString("N2")</td></tr>
+                    <tr><td class="text-muted">الربح</td><td class="fw-bold @(Model.Profit < 0 ? "text-danger" : "text-success")">@Model.Profit.ToString("N2")</td></tr>
+                    <tr><td class="text-muted">طريقة الدفع</td><td>@Model.PaymentMethod</td></tr>
+                    <tr><td class="text-muted">المدفوع</td><td class="text-success fw-bold">@Model.PaidAmount.ToString("N2")</td></tr>
+                    <tr><td class="text-muted">المتبقي</td><td class="text-danger fw-bold">@Model.RemainingAmount.ToString("N2")</td></tr>
+                    @if (Model.DueDate.HasValue)
+                    {
+                        <tr><td class="text-muted">الاستحقاق</td><td>📅 @Model.DueDate.Value.ToString("yyyy-MM-dd")</td></tr>
+                    }
+                    <tr><td class="text-muted">التاريخ</td><td>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td></tr>
+                </table>
+            </div>
+        </div>
+        @if (Model.Type == "Sale" && Model.RemainingAmount > 0)
+        {
+            <div class="card shadow-sm">
+                <div class="card-header payments text-white"><h5 class="mb-0">💵 سجل السداد</h5></div>
+                <div class="card-body">
+                    @if (Model.DebtPayments.Any())
+                    {
+                        <table class="table table-sm">
+                            @foreach (var p in Model.DebtPayments)
+                            {
+                                <tr><td>📅 @p.PaymentDate.ToString("yyyy-MM-dd")</td><td class="text-success fw-bold">@p.Amount.ToString("N2")</td><td>@p.PaymentMethod</td></tr>
+                            }
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">لا توجد دفعات</p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

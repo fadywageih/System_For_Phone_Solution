@@ -1,0 +1,314 @@
+﻿@model List<Product>
+@using System_For_Phone.Models.Entities
+
+@{
+    ViewData["Title"] = "المنتجات";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .btn-create {
+        background: white;
+        color: #6366f1;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+            color: #6366f1;
+        }
+
+    .filter-card {
+        border-radius: 15px;
+        border: none;
+        background: #f8fafc;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-search:hover {
+            transform: scale(1.02);
+            color: white;
+        }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+                border-bottom: 2px solid rgba(255,255,255,0.1);
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #eef2ff;
+                transform: scale(1.01);
+            }
+
+    .badge-device {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        padding: 6px 12px;
+        border-radius: 8px;
+        color: white;
+    }
+
+    .badge-accessory {
+        background: linear-gradient(135deg, #10b981, #059669);
+        padding: 6px 12px;
+        border-radius: 8px;
+        color: white;
+    }
+
+    .badge-stock-ok {
+        background: #10b981;
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+
+    .badge-stock-low {
+        background: #f59e0b;
+        padding: 6px 12px;
+        border-radius: 8px;
+        color: #000;
+    }
+
+    .badge-stock-out {
+        background: #ef4444;
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+
+    .btn-details {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-details:hover, .btn-edit:hover, .btn-delete:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-color: #6366f1;
+    }
+
+    .pagination .page-link {
+        border-radius: 8px;
+        margin: 0 3px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: #94a3b8;
+    }
+
+    .product-img {
+        width: 45px;
+        height: 45px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+    }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">📦 المنتجات</h3>
+    <a asp-action="Create" class="btn-create">➕ إضافة منتج جديد</a>
+</div>
+
+<div class="card filter-card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">كل الأنواع</option>
+                    <option value="Device" selected="@(ViewBag.Type == "Device")">📱 أجهزة</option>
+                    <option value="Accessory" selected="@(ViewBag.Type == "Accessory")">🎧 إكسسوارات</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="categoryId" class="form-select" asp-items="ViewBag.Categories">
+                    <option value="">كل التصنيفات</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check">
+                    <input type="checkbox" name="lowStock" value="true" class="form-check-input" @(ViewBag.LowStock == true ? "checked" : "")>
+                    <label class="form-check-label small">⚠️ منخفض</label>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check">
+                    <input type="checkbox" name="outOfStock" value="true" class="form-check-input" @(ViewBag.OutOfStock == true ? "checked" : "")>
+                    <label class="form-check-label small">❌ نافد</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="🔍 بحث..." value="@ViewBag.Search">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-search w-100">🔍</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>صورة</th>
+                        <th>الاسم</th>
+                        <th>النوع</th>
+                        <th>التصنيف</th>
+                        <th>سعر الشراء</th>
+                        <th>سعر البيع</th>
+                        <th>الكمية</th>
+                        <th>المكان</th>
+                        <th class="text-center">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="10">
+                                <div class="empty-state">
+                                    <div style="font-size:4rem;opacity:0.3;">📦</div>
+                                    <p class="mt-2">لا توجد منتجات حتى الآن</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold text-muted">@item.Id</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.ImagePath))
+                                    {
+                                        <img src="@item.ImagePath" class="product-img" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td class="fw-bold">@item.Name</td>
+                                <td>
+                                    <span class="badge @(item.ProductType == "Device" ? "badge-device" : "badge-accessory")">
+                                        @(item.ProductType == "Device" ? "📱 جهاز" : "🎧 إكسسوار")
+                                    </span>
+                                </td>
+                                <td>@item.Category?.Name</td>
+                                <td>@item.PurchasePrice.ToString("N2")</td>
+                                <td>@item.SellingPrice.ToString("N2")</td>
+                                <td>
+                                    @if (item.CurrentQuantity == 0)
+                                    {
+                                        <span class="badge badge-stock-out">0</span>
+                                    }
+                                    else if (item.CurrentQuantity <= item.ReorderLevel)
+                                    {
+                                        <span class="badge badge-stock-low">@item.CurrentQuantity</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-stock-ok text-white">@item.CurrentQuantity</span>
+                                    }
+                                </td>
+                                <td>📍 @item.StorageLocation?.Name</td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-details btn-sm" title="تفاصيل">🔍</a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-edit btn-sm" title="تعديل">✏️</a>
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('⚠️ هل أنت متأكد من حذف @item.Name؟\n\nلن يتم حذف المنتج إذا كانت له فواتير مرتبطة به.')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-delete btn-sm" title="حذف">🗑️</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" href="?type=@ViewBag.Type&categoryId=@ViewBag.CategoryId&lowStock=@ViewBag.LowStock&outOfStock=@ViewBag.OutOfStock&search=@ViewBag.Search&page=@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

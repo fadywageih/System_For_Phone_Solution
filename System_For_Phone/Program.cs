@@ -1,27 +1,53 @@
+
+using Microsoft.EntityFrameworkCore;
+using System_For_Phone.Data;
+using System_For_Phone.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ===== MVC =====
 builder.Services.AddControllersWithViews();
+
+// ===== Session =====
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(8);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// ===== EF Core =====
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ===== JSON User Service =====
+builder.Services.AddSingleton<JsonUserService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// ===== Pipeline =====
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
-
+app.UseSession();
 app.UseAuthorization();
 
+// ===== Default Route =====
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Account}/{action=Login}/{id?}");
+
+// ===== Ensure DB Created =====
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    context.Database.EnsureCreated();
+}
 
 app.Run();

@@ -1,0 +1,81 @@
+﻿@model System_For_Phone.Models.Entities.Invoice
+
+@{
+    Layout = null;
+    var shop = ViewBag.ShopSettings as System_For_Phone.Models.Entities.ShopSettings;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <title>فاتورة @Model.InvoiceNumber</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <style>
+            body {
+                padding: 20px;
+                font-size: 14px;
+                font-family: 'Segoe UI', Tahoma, sans-serif;
+            }
+
+            .invoice-header {
+                background: linear-gradient(135deg, #1e293b, #334155);
+                color: white;
+                padding: 20px;
+                border-radius: 10px;
+                margin-bottom: 20px;
+            }
+
+                .invoice-header h3 {
+                    margin: 0;
+                }
+
+            .table th {
+                background: #f1f5f9;
+            }
+
+            .total-row {
+                background: #f0fdf4;
+                font-weight: bold;
+                font-size: 1.1rem;
+            }
+
+            @@media print {
+                .no-print {
+                    display: none;
+                }
+
+                body {
+                    padding: 0;
+                }
+            }
+    </style>
+</head>
+<body>
+    <div class="no-print mb-3 text-center">
+        <button onclick="window.print()" class="btn btn-primary btn-lg">🖨️ طباعة</button>
+        <button onclick="window.close()" class="btn btn-secondary btn-lg">إغلاق</button>
+    </div>
+
+    <div class="invoice-header text-center">
+        <h3>📱 @(shop?.ShopName ?? "نظام إدارة المحل")</h3>
+        <p class="mb-0">@(shop?.Address ?? "") | 📞 @(shop?.PhoneNumber ?? "")</p>
+    </div>
+
+    <h4 class="text-center my-3">فاتورة @(Model.Type == "Return" ? "مرتجع" : "بيع")</h4>
+    <div class="row mb-3"><div class="col-6"><strong>🧾 رقم:</strong> @Model.InvoiceNumber</div><div class="col-6 text-start"><strong>📅 التاريخ:</strong> @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div></div>
+    <p><strong>👤 العميل:</strong> @(Model.Customer?.Name ?? "عميل نقدي")</p>
+
+    <table class="table table-bordered">
+        <thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+        <tbody>@foreach (var item in Model.InvoiceItems){
+            <tr><td>@item.ProductName</td><td>@item.Quantity</td><td>@item.UnitPrice.ToString("N2")</td><td>@item.Subtotal.ToString("N2")</td></tr>
+        }
+    </tbody>
+    <tfoot><tr class="total-row"><td colspan="3" class="text-end">الإجمالي</td><td>@Model.TotalAmount.ToString("N2") ج.م</td></tr></tfoot>
+</table>
+
+<p><strong>💳 طريقة الدفع:</strong> @Model.PaymentMethod | <strong>💵 المدفوع:</strong> @Model.PaidAmount.ToString("N2") | <strong>⏳ المتبقي:</strong> @Model.RemainingAmount.ToString("N2")</p>
+<p class="text-center text-muted mt-5">🙏 شكراً لتعاملكم معنا</p>
+</body>
+</html>

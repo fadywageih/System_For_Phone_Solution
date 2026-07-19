@@ -1,46 +1,230 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - System_For_Phone</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/System_For_Phone.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - نظام إدارة المحل</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+            :root {
+                --primary-gradient: linear-gradient(135deg, #667eea, #764ba2);
+                --dark-bg: #1a1a2e;
+            }
+
+            body {
+                background: #f1f5f9;
+                font-family: 'Segoe UI', Tahoma, sans-serif;
+            }
+
+            .navbar {
+                background: var(--dark-bg) !important;
+                box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            }
+
+            .navbar-brand {
+                background: var(--primary-gradient);
+                padding: 8px 18px;
+                border-radius: 25px;
+                font-weight: bold;
+                letter-spacing: 0.5px;
+                transition: all 0.3s ease;
+            }
+
+                .navbar-brand:hover {
+                    transform: scale(1.05);
+                    box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+                }
+
+            .nav-link {
+                transition: all 0.2s ease;
+                border-radius: 8px;
+                margin: 2px;
+            }
+
+                .nav-link:hover {
+                    background: rgba(255,255,255,0.1);
+                    transform: translateY(-1px);
+                }
+
+            .dropdown-menu {
+                background: #16213e;
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 12px;
+                padding: 8px;
+                animation: slideDown 0.2s ease;
+            }
+
+            @@keyframes slideDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .dropdown-item {
+                color: #e2e8f0;
+                border-radius: 8px;
+                padding: 8px 15px;
+                transition: all 0.2s ease;
+            }
+
+                .dropdown-item:hover {
+                    background: rgba(102, 126, 234, 0.3);
+                    color: white;
+                    padding-right: 20px;
+                }
+
+            .dropdown-divider {
+                border-color: rgba(255,255,255,0.1);
+            }
+
+            .footer {
+                background: white;
+                border-top: 2px solid #e2e8f0;
+            }
+
+            .alert {
+                border-radius: 12px;
+                border: none;
+                animation: slideDown 0.3s ease;
+            }
+
+            .badge-role {
+                background: var(--primary-gradient);
+                color: white;
+                border-radius: 15px;
+                padding: 4px 12px;
+                font-size: 0.75rem;
+            }
+
+            .btn-outline-light {
+                border-radius: 20px;
+                transition: all 0.3s ease;
+            }
+
+                .btn-outline-light:hover {
+                    background: rgba(239, 68, 68, 0.2);
+                    border-color: #ef4444;
+                    color: #ef4444;
+                }
+    </style>
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">System_For_Phone</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Dashboard" asp-action="Index">
+                    📱 نظام إدارة المحل
+                </a>
+
+                @if (Context.Session.GetString("UserId") != null)
+                {
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Dashboard" asp-action="Index">📊 لوحة التحكم</a>
+                            </li>
+                            @if (Context.Session.GetString("RoleName") == "Owner" || Context.Session.GetString("RoleName") == "Manager")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Settings" asp-action="Index">⚙️ الإعدادات</a>
+                                </li>
+                            }
+                            <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">📦 المنتجات</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Inventory" asp-action="Movements">🏗️ المخزون</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Invoices" asp-action="Create">🛒 فاتورة جديدة</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Invoices" asp-action="Index">📋 الفواتير</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Customers" asp-action="Index">👥 العملاء</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Suppliers" asp-action="Index">🏭 الموردين</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Debts" asp-action="Index">💳 المديونيات</a></li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">📂 الإدارة</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">📁 التصنيفات</a></li>
+                                    <li><a class="dropdown-item" asp-controller="StorageLocations" asp-action="Index">📍 أماكن التخزين</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Employees" asp-action="Index">👨‍💼 الموظفين</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Salaries" asp-action="Index">💰 المرتبات</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">📋 المزيد</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Expenses" asp-action="Index">💸 المصروفات</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="Revenue">📊 الإيرادات</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="Profit">📈 الأرباح</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="Warranty">🛡️ الضمان</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="Repairs" asp-action="Index">🔧 الصيانة</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                        <div class="d-flex align-items-center text-white">
+                            <span class="me-3">
+                                👤 @Context.Session.GetString("DisplayName")
+                                <span class="badge-role ms-1">@Context.Session.GetString("RoleName")</span>
+                            </span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-light btn-sm">🚪 خروج</button>
+                            </form>
+                        </div>
+                    </div>
+                }
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+    <div class="container mt-4">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="footer mt-5 py-4">
         <div class="container">
-            &copy; 2026 - System_For_Phone - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center text-md-start mb-2 mb-md-0">
+                    <small class="text-muted">&copy; @DateTime.Now.Year - نظام إدارة محل الهواتف</small>
+                </div>
+                <div class="col-md-4 text-center mb-2 mb-md-0">
+                    <small class="text-muted">
+                        📧 <a href="mailto:fadywageih14@gmail.com" class="text-decoration-none text-muted">fadywageih14@gmail.com</a>
+                    </small>
+                </div>
+                <div class="col-md-4 text-center text-md-end">
+                    <small class="text-muted">
+                        📞 <a href="tel:01225087241" class="text-decoration-none text-muted">01225087241</a>
+                    </small>
+                </div>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

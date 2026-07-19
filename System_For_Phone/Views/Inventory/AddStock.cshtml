@@ -1,0 +1,161 @@
+﻿@model System_For_Phone.Models.ViewModels.Inventory.AddStockViewModel
+
+@{
+    ViewData["Title"] = "إضافة مخزون";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+    .btn-save {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            color: white;
+        }
+
+    .info-box {
+        background: #f0fdf4;
+        border: 2px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 12px 15px;
+        margin-top: 5px;
+        font-weight: 600;
+        color: #166534;
+    }
+</style>
+
+<div class="page-header">
+    <h3 class="mb-0">📥 إضافة مخزون</h3>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <form asp-action="AddStock" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProductId" class="form-label fw-bold">📦 المنتج</label>
+                        <select asp-for="ProductId" class="form-select" asp-items="ViewBag.Products" id="ProductSelect">
+                            <option value="">اختر المنتج</option>
+                        </select>
+                        <span asp-validation-for="ProductId" class="text-danger"></span>
+                        <div id="currentPriceInfo" class="info-box" style="display:none;"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Quantity" class="form-label fw-bold">🔢 الكمية</label>
+                        <input asp-for="Quantity" class="form-control" type="number" min="1" placeholder="أدخل الكمية" />
+                        <span asp-validation-for="Quantity" class="text-danger"></span>
+                        <div id="totalAmountInfo" class="info-box" style="display:none;"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SupplierId" class="form-label fw-bold">🏭 المورد (اختياري)</label>
+                        <select asp-for="SupplierId" class="form-select" asp-items="ViewBag.Suppliers">
+                            <option value="">بدون مورد</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PurchasePrice" class="form-label fw-bold">💲 تحديث سعر الشراء (اختياري)</label>
+                        <input asp-for="PurchasePrice" class="form-control" type="number" step="0.01" placeholder="اتركه فارغاً للإبقاء على السعر الحالي" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Reason" class="form-label fw-bold">📝 السبب</label>
+                        <input asp-for="Reason" class="form-control" value="توريد من المورد" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label fw-bold">📋 ملاحظات</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2" placeholder="ملاحظات إضافية"></textarea>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-save">✅ حفظ الإضافة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        var currentPurchasePrice = 0;
+        var currentQuantity = 0;
+
+        document.getElementById('ProductSelect').addEventListener('change', function() {
+            var productId = this.value;
+            if (productId) {
+                fetch('/Products/GetPriceInfo?id=' + productId)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.found) {
+                            currentPurchasePrice = data.purchasePrice;
+                            currentQuantity = data.currentQuantity;
+                            var infoBox = document.getElementById('currentPriceInfo');
+                            infoBox.style.display = 'block';
+                            infoBox.innerHTML = '💰 سعر الشراء الحالي: <strong>' + data.purchasePrice.toFixed(2) + ' ج.م</strong> | 📦 الكمية الحالية: <strong>' + data.currentQuantity + '</strong>';
+                            updateTotalAmount();
+                        }
+                    });
+            } else {
+                document.getElementById('currentPriceInfo').style.display = 'none';
+                document.getElementById('totalAmountInfo').style.display = 'none';
+            }
+        });
+
+        document.querySelector('input[name="Quantity"]').addEventListener('input', updateTotalAmount);
+
+        function updateTotalAmount() {
+            var qty = parseInt(document.querySelector('input[name="Quantity"]').value) || 0;
+            var total = qty * currentPurchasePrice;
+            var infoBox = document.getElementById('totalAmountInfo');
+            if (qty > 0) {
+                infoBox.style.display = 'block';
+                infoBox.innerHTML = '💵 الإجمالي التقريبي: <strong>' + total.toFixed(2) + ' ج.م</strong>';
+            } else {
+                infoBox.style.display = 'none';
+            }
+        }
+    </script>
+}

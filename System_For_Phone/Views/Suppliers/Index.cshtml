@@ -1,0 +1,211 @@
+﻿@model List<System_For_Phone.Models.Entities.Supplier>
+
+@{
+    ViewData["Title"] = "الموردين";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .btn-add {
+        background: white;
+        color: #0ea5e9;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+    }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+            color: #0ea5e9;
+        }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #ecfeff;
+                transform: scale(1.01);
+            }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-edit:hover, .btn-delete:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        color: white;
+        border: none;
+    }
+
+    .modal-footer {
+        border: none;
+        background: #f8fafc;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px 15px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #06b6d4;
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.1);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: #94a3b8;
+    }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">🏭 الموردين</h3>
+    <button class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addModal">➕ إضافة مورد</button>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>الاسم</th>
+                        <th>رقم الهاتف</th>
+                        <th>العنوان</th>
+                        <th>ملاحظات</th>
+                        <th class="text-center">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6"><div class="empty-state"><div style="font-size:4rem;opacity:0.3;">🏭</div><p class="mt-2">لا يوجد موردين</p></div></td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold text-muted">@item.Id</td>
+                                <td class="fw-bold">🏭 @item.Name</td>
+                                <td>📞 @(item.PhoneNumber ?? "—")</td>
+                                <td>📍 @(item.Address ?? "—")</td>
+                                <td>@(item.Notes ?? "—")</td>
+                                <td class="text-center">
+                                    <button class="btn btn-edit btn-sm me-1" onclick="editSupplier(@item.Id, '@item.Name', '@(item.PhoneNumber ?? "")', '@(item.Address ?? "")', '@(item.Notes ?? "")')">✏️ تعديل</button>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('⚠️ هل أنت متأكد من حذف @item.Name؟')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-delete btn-sm">🗑️ حذف</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header"><h5 class="modal-title">➕ إضافة مورد جديد</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-bold">🏭 الاسم</label><input name="name" class="form-control" placeholder="اسم المورد" required /></div>
+                    <div class="mb-3"><label class="form-label fw-bold">📞 رقم الهاتف</label><input name="phoneNumber" class="form-control" placeholder="01xxxxxxxxx" /></div>
+                    <div class="mb-3"><label class="form-label fw-bold">📍 العنوان</label><input name="address" class="form-control" placeholder="العنوان" /></div>
+                    <div class="mb-3"><label class="form-label fw-bold">📝 ملاحظات</label><textarea name="notes" class="form-control" rows="2" placeholder="ملاحظات"></textarea></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button type="submit" class="btn btn-add" style="background:linear-gradient(135deg,#06b6d4,#0ea5e9);color:white;">💾 حفظ</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="editId" />
+                <div class="modal-header" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><h5 class="modal-title text-white">✏️ تعديل مورد</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label fw-bold">🏭 الاسم</label><input name="name" id="editName" class="form-control" required /></div>
+                    <div class="mb-3"><label class="form-label fw-bold">📞 رقم الهاتف</label><input name="phoneNumber" id="editPhone" class="form-control" /></div>
+                    <div class="mb-3"><label class="form-label fw-bold">📍 العنوان</label><input name="address" id="editAddress" class="form-control" /></div>
+                    <div class="mb-3"><label class="form-label fw-bold">📝 ملاحظات</label><textarea name="notes" id="editNotes" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button><button type="submit" class="btn btn-warning text-white">💾 حفظ التعديلات</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function editSupplier(id, name, phone, address, notes) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editName').value = name;
+            document.getElementById('editPhone').value = phone || '';
+            document.getElementById('editAddress').value = address || '';
+            document.getElementById('editNotes').value = notes || '';
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
+    </script>
+}

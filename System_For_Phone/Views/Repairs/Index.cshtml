@@ -1,0 +1,224 @@
+﻿@model List<System_For_Phone.Models.Entities.RepairJob>
+
+@{
+    ViewData["Title"] = "الصيانة";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .btn-create {
+        background: white;
+        color: #d97706;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+            color: #d97706;
+        }
+
+    .filter-card {
+        border-radius: 15px;
+        border: none;
+        background: #f8fafc;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            transform: scale(1.02);
+            color: white;
+        }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #fffbeb;
+                transform: scale(1.01);
+            }
+
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        color: white;
+    }
+
+    .badge-Received {
+        background: #64748b;
+    }
+
+    .badge-Diagnosed {
+        background: #06b6d4;
+    }
+
+    .badge-InProgress {
+        background: #f59e0b;
+        color: #000;
+    }
+
+    .badge-Ready {
+        background: #10b981;
+    }
+
+    .badge-Delivered {
+        background: #3b82f6;
+    }
+
+    .badge-Cancelled {
+        background: #ef4444;
+    }
+
+    .btn-details {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-details:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+    .active-badge {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px;
+    }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">🔧 أوامر الصيانة</h3>
+    <div>
+        <span class="active-badge me-2">🟢 نشطة: @ViewBag.ActiveCount</span>
+        <a asp-action="Create" class="btn-create">➕ أمر صيانة جديد</a>
+    </div>
+</div>
+
+<div class="card filter-card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">كل الحالات</option>
+                    <option value="Received">📥 تم الاستلام</option>
+                    <option value="Diagnosed">🔍 تم التشخيص</option>
+                    <option value="InProgress">⚙️ جاري الإصلاح</option>
+                    <option value="Ready">✅ جاهز</option>
+                    <option value="Delivered">📤 تم التسليم</option>
+                    <option value="Cancelled">❌ ملغي</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <input type="text" name="search" class="form-control" placeholder="🔍 رقم التذكرة، الموديل، أو IMEI..." value="@ViewBag.Search" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-search w-100">🔍 بحث</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">التذكرة</th>
+                        <th>العميل</th>
+                        <th>الموديل</th>
+                        <th>IMEI</th>
+                        <th>الحالة</th>
+                        <th>التكلفة</th>
+                        <th>تاريخ الاستلام</th>
+                        <th class="text-center">تفاصيل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="8" class="text-center py-4 text-muted">🔧 لا توجد أوامر صيانة</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold">🎫 @r.TicketNumber</td>
+                                <td>@(r.Customer?.Name ?? "—")</td>
+                                <td>📱 @r.DeviceModel</td>
+                                <td>@(r.Imei ?? "—")</td>
+                                <td><span class="badge badge-status badge-@r.Status">@r.Status</span></td>
+                                <td class="fw-bold">@(r.FinalCost?.ToString("N2") ?? r.EstimatedCost?.ToString("N2") ?? "—")</td>
+                                <td>📅 @r.ReceivedDate.ToString("yyyy-MM-dd")</td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-details btn-sm">🔍 تفاصيل</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" href="?status=@ViewBag.Status&search=@ViewBag.Search&page=@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

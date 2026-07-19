@@ -1,0 +1,190 @@
+﻿@model List<System_For_Phone.Models.Entities.InventoryMovement>
+
+@{
+    ViewData["Title"] = "سجل حركات المخزون";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .filter-card {
+        border-radius: 15px;
+        border: none;
+        background: #f8fafc;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 600;
+    }
+
+        .btn-search:hover {
+            transform: scale(1.02);
+            color: white;
+        }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table thead {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+            .table thead th {
+                color: #ffffff !important;
+                font-weight: 600;
+            }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover {
+                background: #eef2ff;
+                transform: scale(1.01);
+            }
+
+    .btn-action {
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-weight: 600;
+        color: white;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        display: inline-block;
+        margin: 3px;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+
+    .btn-add-stock {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .btn-deduct {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .btn-return {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .btn-count {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px;
+    }
+</style>
+
+<div class="page-header"><h3 class="mb-0">📊 سجل حركات المخزون</h3></div>
+
+<div class="card filter-card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-2">
+                <select name="productId" class="form-select" asp-items="ViewBag.Products">
+                    <option value="">كل المنتجات</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">كل الأنواع</option>
+                    <option value="اضافة">اضافة</option>
+                    <option value="صرف">صرف</option>
+                    <option value="مرتجع">مرتجع</option>
+                    <option value="جرد">جرد</option>
+                    <option value="بيع">بيع</option>
+                </select>
+            </div>
+            <div class="col-md-2"><input type="date" name="startDate" class="form-control" value="@ViewBag.StartDate"></div>
+            <div class="col-md-2"><input type="date" name="endDate" class="form-control" value="@ViewBag.EndDate"></div>
+            <div class="col-md-2"><button type="submit" class="btn btn-search w-100">🔍 بحث</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 15px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>المنتج</th>
+                        <th>النوع</th>
+                        <th>الكمية</th>
+                        <th>سعر الوحدة</th>
+                        <th>الإجمالي</th>
+                        <th>السبب</th>
+                        <th>التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="8" class="text-center py-4 text-muted">📭 لا توجد حركات</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold text-muted">@m.Id</td>
+                                <td class="fw-bold">@m.Product?.Name</td>
+                                <td>
+                                    <span class="badge @(m.Type switch { "اضافة" => "bg-success", "صرف" => "bg-danger", "مرتجع" => "bg-warning text-dark", "جرد" => "bg-info text-dark", "بيع" => "bg-primary", _ => "bg-secondary" })" style="padding:6px 12px;border-radius:8px;">
+                                        @m.Type
+                                    </span>
+                                </td>
+                                <td class="fw-bold">@m.Quantity</td>
+                                <td>@(m.UnitPrice?.ToString("N2") ?? "—") ج.م</td>
+                                <td class="fw-bold">@(m.TotalAmount?.ToString("N2") ?? "—") ج.م</td>
+                                <td class="text-muted">@(m.Reason ?? "—")</td>
+                                <td>@m.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" href="?productId=@ViewBag.ProductId&type=@ViewBag.Type&startDate=@ViewBag.StartDate&endDate=@ViewBag.EndDate&page=@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+
+<div class="mt-4 text-center">
+    <a asp-action="AddStock" class="btn-action btn-add-stock">📥 إضافة مخزون</a>
+    <a asp-action="DeductStock" class="btn-action btn-deduct">📤 صرف مخزون</a>
+    <a asp-action="ReturnToSupplier" class="btn-action btn-return">🔄 إرجاع للمورد</a>
+    <a asp-action="StockCount" class="btn-action btn-count">📋 جرد</a>
+</div>

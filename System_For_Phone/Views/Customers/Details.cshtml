@@ -1,0 +1,217 @@
+﻿@model System_For_Phone.Models.Entities.Customer
+@using System_For_Phone.Models.Entities
+
+@{
+    ViewData["Title"] = $"تفاصيل العميل: {Model.Name}";
+}
+
+<style>
+    .detail-header {
+        background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        font-weight: 600;
+        padding: 15px 20px;
+        border: none;
+    }
+
+        .card-header.primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .card-header.info {
+            background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        }
+
+        .card-header.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .card-header.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .card-header.dark {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+    .debt-badge {
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .table-sm th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+    }
+
+    .badge-payment {
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+    }
+
+    .list-group-item {
+        border-radius: 10px !important;
+        margin-bottom: 5px;
+        border: 1px solid #e2e8f0;
+    }
+</style>
+
+<div class="detail-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">👤 @Model.Name</h3>
+    <a asp-action="Index" class="btn btn-light rounded-pill">↩️ العودة للقائمة</a>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header primary text-white">
+                <h5 class="mb-0">📋 بيانات العميل</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><td class="text-muted">👤 الاسم</td><td class="fw-bold">@Model.Name</td></tr>
+                    <tr><td class="text-muted">📞 رقم الهاتف</td><td class="fw-bold">@Model.PhoneNumber</td></tr>
+                    <tr><td class="text-muted">📍 العنوان</td><td>@(Model.Address ?? "—")</td></tr>
+                    <tr><td class="text-muted">📝 ملاحظات</td><td>@(Model.Notes ?? "—")</td></tr>
+                    <tr><td class="text-muted">📅 تاريخ الإضافة</td><td>@Model.CreatedAt.ToString("yyyy-MM-dd")</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header info text-white">
+                <h5 class="mb-0">💰 ملخص مالي</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <small class="text-muted">💳 إجمالي الديون</small>
+                    <div class="debt-badge text-danger">@ViewBag.TotalDebt.ToString("N2") <small>ج.م</small></div>
+                </div>
+                <div>
+                    <small class="text-muted">💵 إجمالي المسدد</small>
+                    <div class="debt-badge text-success">@ViewBag.TotalPaid.ToString("N2") <small>ج.م</small></div>
+                </div>
+            </div>
+        </div>
+        @if (ViewBag.DevicesPurchased != null && ((List<string>)ViewBag.DevicesPurchased).Any())
+        {
+            <div class="card shadow-sm">
+                <div class="card-header dark text-white">
+                    <h5 class="mb-0">📱 الأجهزة المشتراة</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        @foreach (var device in (List<string>)ViewBag.DevicesPurchased)
+                        {
+                            <li class="list-group-item">📱 @device</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header success text-white">
+                <h5 class="mb-0">🛒 الفواتير (آخر 50)</h5>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.Invoices != null && ((List<Invoice>)ViewBag.Invoices).Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>الدفع</th>
+                                    <th>الإجمالي</th>
+                                    <th>المدفوع</th>
+                                    <th>المتبقي</th>
+                                    <th>التاريخ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var inv in (List<Invoice>)ViewBag.Invoices)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv.Id" class="fw-bold text-decoration-none">
+                                                🧾 @inv.InvoiceNumber
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-payment @(inv.PaymentMethod == "Credit" ? "bg-warning text-dark" : "bg-success")">
+                                                @(inv.PaymentMethod == "Credit" ? "آجل" : inv.PaymentMethod == "Cash" ? "كاش" : "تحويل")
+                                            </span>
+                                        </td>
+                                        <td>@inv.TotalAmount.ToString("N2")</td>
+                                        <td class="text-success">@inv.PaidAmount.ToString("N2")</td>
+                                        <td class="text-danger fw-bold">@inv.RemainingAmount.ToString("N2")</td>
+                                        <td>@inv.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">🛒 لا توجد فواتير لهذا العميل</div>
+                }
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header warning text-white">
+                <h5 class="mb-0">💵 سجل السداد</h5>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.DebtPayments != null && ((List<DebtPayment>)ViewBag.DebtPayments).Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>الفاتورة</th>
+                                    <th>المبلغ</th>
+                                    <th>الطريقة</th>
+                                    <th>التاريخ</th>
+                                    <th>ملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var payment in (List<DebtPayment>)ViewBag.DebtPayments)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">🧾 @payment.Invoice?.InvoiceNumber</td>
+                                        <td class="text-success fw-bold">@payment.Amount.ToString("N2")</td>
+                                        <td><span class="badge bg-info">@payment.PaymentMethod</span></td>
+                                        <td>@payment.PaymentDate.ToString("yyyy-MM-dd")</td>
+                                        <td>@(payment.Notes ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">💵 لا توجد مدفوعات مسجلة</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

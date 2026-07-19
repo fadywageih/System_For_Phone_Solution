@@ -1,0 +1,156 @@
+﻿@model System_For_Phone.Models.ViewModels.Account.LoginViewModel
+
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .login-page {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        margin: -1rem;
+        padding: 3rem;
+    }
+
+    .login-card {
+        border-radius: 20px;
+        border: none;
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease;
+    }
+
+    .login-header {
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        padding: 30px 20px;
+    }
+
+        .login-header h4 {
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .login-header .icon {
+            font-size: 3rem;
+            animation: bounce 2s infinite;
+        }
+
+    .login-body {
+        padding: 35px 30px;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 12px 15px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+
+    .btn-login {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+    .input-group-text {
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        border-left: none;
+    }
+
+    @@keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.4);
+        }
+
+        50% {
+            box-shadow: 0 0 0 15px rgba(102, 126, 234, 0);
+        }
+    }
+</style>
+
+<div class="login-page">
+    <div class="col-md-5 col-lg-4">
+        <div class="card login-card shadow-lg">
+            <div class="login-header text-center text-white">
+                <div class="icon mb-2">📱</div>
+                <h4 class="mb-1">نظام إدارة محل الهواتف</h4>
+                <small class="opacity-75">تسجيل الدخول للوحة التحكم</small>
+            </div>
+            <div class="login-body">
+                <form asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Username" class="form-label fw-bold text-muted">👤 اسم المستخدم</label>
+                        <input asp-for="Username" class="form-control" placeholder="أدخل اسم المستخدم" autofocus />
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Password" class="form-label fw-bold text-muted">🔒 كلمة المرور</label>
+                        <input asp-for="Password" class="form-control" placeholder="أدخل كلمة المرور" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-login text-white">
+                            🔑 تسجيل الدخول
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="text-center py-3 bg-light">
+                <small class="text-muted">🔐 متاح للمستخدمين المصرح لهم فقط</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,128 @@
+﻿@{
+    ViewData["Title"] = "أمر صيانة جديد";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px 15px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+        }
+
+    .btn-save {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        border-radius: 12px;
+        padding: 14px 30px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+            color: white;
+        }
+
+    .section-title {
+        background: #fffbeb;
+        padding: 12px 18px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-weight: 700;
+        color: #92400e;
+    }
+</style>
+
+<div class="page-header"><h3 class="mb-0">➕ أمر صيانة جديد</h3></div>
+
+<div class="row">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="section-title">👤 معلومات العميل والجهاز</div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">👤 العميل</label>
+                            <select name="customerId" class="form-select" asp-items="ViewBag.Customers" required>
+                                <option value="">اختر العميل</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">📱 موديل الجهاز</label>
+                            <input name="deviceModel" class="form-control" required placeholder="مثال: iPhone 15 Pro Max" />
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">🔢 IMEI (اختياري)</label>
+                            <input name="imei" class="form-control" placeholder="الرقم التسلسلي" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">📅 تاريخ الاستلام</label>
+                            <input name="receivedDate" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">📅 التسليم المتوقع</label>
+                            <input name="promisedDate" class="form-control" type="date" />
+                        </div>
+                    </div>
+
+                    <div class="section-title">🔧 تفاصيل العطل</div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📝 وصف العطل</label>
+                        <textarea name="faultDescription" class="form-control" rows="2" placeholder="وصف العطل من العميل..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🔍 ملاحظات التشخيص</label>
+                        <textarea name="diagnosisNotes" class="form-control" rows="2" placeholder="ملاحظات الفني بعد الفحص..."></textarea>
+                    </div>
+
+                    <div class="section-title">💰 التكلفة والضمان</div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">💲 التكلفة التقديرية</label>
+                            <input name="estimatedCost" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">🛡️ مدة الضمان (أيام)</label>
+                            <input name="warrantyDays" class="form-control" type="number" value="30" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📋 ملاحظات إضافية</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="أي ملاحظات أخرى..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-save">💾 حفظ أمر الصيانة</button>
+                        <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">إلغاء</a>
+                    </div>
+                </form>
+            </div>        </div>
+        </div>
+    </div>

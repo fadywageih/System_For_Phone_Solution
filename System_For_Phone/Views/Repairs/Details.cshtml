@@ -1,0 +1,203 @@
+﻿@model System_For_Phone.Models.Entities.RepairJob
+
+@{
+    ViewData["Title"] = $"صيانة: {Model.TicketNumber}";
+}
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 20px 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        border: none;
+        font-weight: 600;
+        padding: 15px 20px;
+        color: white;
+    }
+
+        .card-header.primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .card-header.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .card-header.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .card-header.dark {
+            background: linear-gradient(135deg, #1e293b, #334155);
+        }
+
+        .card-header.info {
+            background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+        }
+
+    .btn-back {
+        border: 2px solid rgba(255,255,255,0.5);
+        color: white;
+        border-radius: 10px;
+        padding: 8px 20px;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+    .btn-action {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.2s ease;
+    }
+
+        .btn-action:hover {
+            transform: scale(1.02);
+            color: white;
+        }
+
+    .btn-update {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .btn-invoice {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        padding: 10px;
+    }
+
+    .badge-status-large {
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+</style>
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">🔧 @Model.TicketNumber</h3>
+    <a asp-action="Index" class="btn-back">↩️ العودة</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header primary"><h5 class="mb-0">📋 معلومات الصيانة</h5></div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><td class="text-muted">👤 العميل</td><td class="fw-bold">@(Model.Customer?.Name ?? "—")</td></tr>
+                    <tr><td class="text-muted">📱 الموديل</td><td>@Model.DeviceModel</td></tr>
+                    <tr><td class="text-muted">🔢 IMEI</td><td>@(Model.Imei ?? "—")</td></tr>
+                    <tr><td class="text-muted">📊 الحالة</td><td><span class="badge badge-status-large bg-info text-white">@Model.Status</span></td></tr>
+                    <tr><td class="text-muted">📅 الاستلام</td><td>@Model.ReceivedDate.ToString("yyyy-MM-dd")</td></tr>
+                    <tr><td class="text-muted">📅 التسليم المتوقع</td><td>@(Model.PromisedDate?.ToString("yyyy-MM-dd") ?? "—")</td></tr>
+                    <tr><td class="text-muted">📅 التسليم الفعلي</td><td>@(Model.DeliveredDate?.ToString("yyyy-MM-dd") ?? "—")</td></tr>
+                    <tr><td class="text-muted">💲 تقديري</td><td>@(Model.EstimatedCost?.ToString("N2") ?? "—") ج.م</td></tr>
+                    <tr><td class="text-muted">💵 نهائي</td><td class="fw-bold">@(Model.FinalCost?.ToString("N2") ?? "—") ج.م</td></tr>
+                    <tr><td class="text-muted">🛡️ الضمان</td><td>@Model.WarrantyDays يوم</td></tr>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.Status != "Delivered" && Model.Status != "Cancelled")
+        {
+            <div class="card shadow-sm">
+                <div class="card-header warning"><h5 class="mb-0">🔄 تحديث الحالة</h5></div>
+                <div class="card-body">
+                    <form asp-action="UpdateStatus" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="row g-2">
+                            <div class="col-md-5">
+                                <select name="status" class="form-select">
+                                    <option value="Received">📥 تم الاستلام</option>
+                                    <option value="Diagnosed">🔍 تم التشخيص</option>
+                                    <option value="InProgress">⚙️ جاري الإصلاح</option>
+                                    <option value="Ready">✅ جاهز للتسليم</option>
+                                    <option value="Delivered">📤 تم التسليم</option>
+                                    <option value="Cancelled">❌ ملغي</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input name="finalCost" class="form-control" type="number" step="0.01" placeholder="التكلفة النهائية" />
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-action btn-update w-100">تحديث</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (Model.Status == "Ready")
+        {
+            <div class="card shadow-sm">
+                <div class="card-header success"><h5 class="mb-0">💳 تحويل لفاتورة</h5></div>
+                <div class="card-body">
+                    <form asp-action="ConvertToInvoice" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <input name="serviceCharge" class="form-control" type="number" step="0.01" placeholder="قيمة خدمة الصيانة" value="@Model.EstimatedCost" />
+                            </div>
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-action btn-invoice w-100">💳 تحويل لفاتورة</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header dark"><h5 class="mb-0">📝 وصف العطل والتشخيص</h5></div>
+            <div class="card-body">
+                <p><strong>🔧 وصف العطل:</strong><br />@(Model.FaultDescription ?? "—")</p>
+                <p><strong>🔍 التشخيص:</strong><br />@(Model.DiagnosisNotes ?? "—")</p>
+                <p><strong>📋 ملاحظات:</strong><br />@(Model.Notes ?? "—")</p>
+            </div>
+        </div>
+
+        @if (Model.RepairJobItems.Any())
+        {
+            <div class="card shadow-sm">
+                <div class="card-header info"><h5 class="mb-0">🔩 قطع الغيار المستخدمة</h5></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead><tr><th>القطعة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+                        <tbody>@foreach (var item in Model.RepairJobItems){
+                            <tr><td class="fw-bold">@(item.Product?.Name ?? "—")</td><td>@item.Quantity</td><td>@item.UnitPrice.ToString("N2")</td><td class="fw-bold">@item.Subtotal.ToString("N2")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+</div>
